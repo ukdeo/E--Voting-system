@@ -1,0 +1,120 @@
+{% extends 'voting/base.html' %}
+
+{% block title %}Voter Dashboard{% endblock %}
+
+{% block extra_css %}
+<style>
+    .dashboard-card {
+        border-radius: 12px;
+        border: none;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        transition: transform 0.3s ease;
+    }
+    
+    .dashboard-card:hover {
+        transform: translateY(-5px);
+    }
+    
+    .action-card {
+        padding: 40px;
+        text-align: center;
+        border-radius: 12px;
+        background: white;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        height: 100%;
+    }
+    
+    .action-icon {
+        width: 80px;
+        height: 80px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 20px;
+        font-size: 2.5rem;
+        color: white;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h2>Welcome, {{ user.get_full_name }}!</h2>
+        <p class="text-muted">Voter Dashboard</p>
+    </div>
+</div>
+
+<!-- Voting Status -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card dashboard-card">
+            <div class="card-body p-4">
+                {% if has_voted %}
+                    <div class="alert alert-success mb-0">
+                        <i class="fas fa-check-circle fa-2x mb-3 d-block"></i>
+                        <h4>You have successfully voted!</h4>
+                        <p class="mb-0">Thank you for participating in {{ settings.election_title }}</p>
+                        {% if voter.voted_at %}
+                            <small class="text-muted">Voted on: {{ voter.voted_at|date:"F d, Y h:i A" }}</small>
+                        {% endif %}
+                    </div>
+                {% else %}
+                    {% if settings.election_active %}
+                        <div class="alert alert-warning mb-0">
+                            <i class="fas fa-exclamation-circle fa-2x mb-3 d-block"></i>
+                            <h4>You haven't voted yet</h4>
+                            <p class="mb-2">Voting is currently open. Cast your vote now!</p>
+                            <a href="{% url 'cast_vote' %}" class="btn btn-gradient-primary">
+                                <i class="fas fa-vote-yea me-2"></i>Cast Your Vote
+                            </a>
+                        </div>
+                    {% else %}
+                        <div class="alert alert-info mb-0">
+                            <i class="fas fa-info-circle fa-2x mb-3 d-block"></i>
+                            <h4>Voting is Closed</h4>
+                            <p class="mb-0">Voting is currently not available. Please check back later.</p>
+                        </div>
+                    {% endif %}
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Actions -->
+<h4 class="mb-3">Quick Actions</h4>
+<div class="row">
+    <div class="col-md-6 mb-4">
+        <div class="action-card">
+            <div class="action-icon" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                <i class="fas fa-vote-yea"></i>
+            </div>
+            <h4>Cast Your Vote</h4>
+            <p class="text-muted">Participate in the election</p>
+            {% if settings.election_active and not has_voted %}
+                <a href="{% url 'cast_vote' %}" class="btn btn-gradient-primary">
+                    Vote Now
+                </a>
+            {% elif has_voted %}
+                <button class="btn btn-secondary" disabled>Already Voted</button>
+            {% else %}
+                <button class="btn btn-secondary" disabled>Voting Closed</button>
+            {% endif %}
+        </div>
+    </div>
+    <div class="col-md-6 mb-4">
+        <div class="action-card">
+            <div class="action-icon" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">
+                <i class="fas fa-chart-bar"></i>
+            </div>
+            <h4>View Results</h4>
+            <p class="text-muted">Check election results</p>
+            <a href="{% url 'view_results' %}" class="btn btn-gradient-primary">
+                View Results
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

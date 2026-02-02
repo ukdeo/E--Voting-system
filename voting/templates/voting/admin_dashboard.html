@@ -1,0 +1,156 @@
+{% extends 'voting/base.html' %}
+
+{% block title %}Admin Dashboard{% endblock %}
+
+{% block extra_css %}
+<style>
+    .stat-card {
+        border-radius: 12px;
+        padding: 30px;
+        color: white;
+        margin-bottom: 20px;
+        transition: transform 0.3s ease;
+    }
+    
+    .stat-card:hover {
+        transform: translateY(-5px);
+    }
+    
+    .stat-number {
+        font-size: 2.5rem;
+        font-weight: 700;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h2>Admin Dashboard</h2>
+        <p class="text-muted">Manage election and view statistics</p>
+    </div>
+</div>
+
+<!-- Statistics Cards -->
+<div class="row mb-4">
+    <div class="col-md-3 mb-3">
+        <div class="stat-card" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+            <div class="stat-number">{{ positions_count }}</div>
+            <div>Positions</div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="stat-card" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">
+            <div class="stat-number">{{ candidates_count }}</div>
+            <div>Candidates</div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="stat-card" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);">
+            <div class="stat-number">{{ voters_count }}</div>
+            <div>Total Voters</div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="stat-card" style="background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);">
+            <div class="stat-number">{{ voted_voters_count }}</div>
+            <div>Votes Cast</div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="row mb-4">
+    <div class="col-md-6 mb-3">
+        <div class="card card-custom">
+            <div class="card-body">
+                <h5><i class="fas fa-cog me-2"></i>Election Control</h5>
+                <p class="text-muted">Manage voting status</p>
+                <form method="post" action="{% url 'toggle_voting' %}" style="display: inline;">
+                    {% csrf_token %}
+                    {% if settings.election_active %}
+                        <button type="submit" class="btn btn-danger">
+                            <i class="fas fa-pause me-2"></i>Close Voting
+                        </button>
+                    {% else %}
+                        <button type="submit" class="btn btn-success">
+                            <i class="fas fa-play me-2"></i>Open Voting
+                        </button>
+                    {% endif %}
+                </form>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 mb-3">
+        <div class="card card-custom">
+            <div class="card-body">
+                <h5><i class="fas fa-redo me-2"></i>Reset Votes</h5>
+                <p class="text-muted">Clear all voting data</p>
+                <button type="button" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#resetModal">
+                    <i class="fas fa-trash me-2"></i>Reset All Votes
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Management Links -->
+<div class="row">
+    <div class="col-md-4 mb-3">
+        <a href="{% url 'manage_positions' %}" class="text-decoration-none">
+            <div class="card card-custom">
+                <div class="card-body text-center p-4">
+                    <i class="fas fa-tasks fa-3x mb-3 text-primary"></i>
+                    <h5>Manage Positions</h5>
+                </div>
+            </div>
+        </a>
+    </div>
+    <div class="col-md-4 mb-3">
+        <a href="{% url 'manage_candidates' %}" class="text-decoration-none">
+            <div class="card card-custom">
+                <div class="card-body text-center p-4">
+                    <i class="fas fa-user-tie fa-3x mb-3 text-success"></i>
+                    <h5>Manage Candidates</h5>
+                </div>
+            </div>
+        </a>
+    </div>
+    <div class="col-md-4 mb-3">
+        <a href="{% url 'manage_voters' %}" class="text-decoration-none">
+            <div class="card card-custom">
+                <div class="card-body text-center p-4">
+                    <i class="fas fa-users fa-3x mb-3 text-info"></i>
+                    <h5>Manage Voters</h5>
+                </div>
+            </div>
+        </a>
+    </div>
+</div>
+
+<!-- Reset Modal -->
+<div class="modal fade" id="resetModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-danger text-white">
+                <h5 class="modal-title">Confirm Reset</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body text-center">
+                <i class="fas fa-exclamation-triangle fa-4x text-danger mb-3"></i>
+                <h5>Are you sure you want to reset all votes?</h5>
+                <p class="text-muted">This action cannot be undone.</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <form method="post" action="{% url 'reset_votes' %}" style="display: inline;">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-danger">
+                        <i class="fas fa-trash me-2"></i>Reset All Votes
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

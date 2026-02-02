@@ -1,0 +1,143 @@
+{% extends 'voting/base.html' %}
+
+{% block title %}Cast Your Vote{% endblock %}
+
+{% block extra_css %}
+<style>
+    .position-card {
+        border-radius: 12px;
+        border: none;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        margin-bottom: 30px;
+    }
+    
+    .position-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 20px;
+        border-radius: 12px 12px 0 0;
+    }
+    
+    .candidate-item {
+        border: 2px solid #e9ecef;
+        border-radius: 8px;
+        padding: 20px;
+        margin-bottom: 15px;
+        transition: all 0.3s ease;
+        cursor: pointer;
+    }
+    
+    .candidate-item:hover {
+        border-color: #667eea;
+        background: #f8f9fa;
+    }
+    
+    .candidate-item.selected {
+        border-color: #667eea;
+        background: linear-gradient(135deg, #667eea15 0%, #764ba215 100%);
+    }
+    
+    .candidate-photo {
+        width: 80px;
+        height: 80px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 3px solid #f8f9fa;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-10">
+        <div class="text-center mb-4">
+            <h2><i class="fas fa-vote-yea me-2"></i>Cast Your Vote</h2>
+            <p class="text-muted">Select your preferred candidates for each position</p>
+        </div>
+
+        <form method="post" id="votingForm">
+            {% csrf_token %}
+            
+            {% for position in positions %}
+            <div class="position-card">
+                <div class="position-header">
+                    <h4 class="mb-1">{{ position.name }}</h4>
+                    <small>Select up to {{ position.max_vote }} candidate(s)</small>
+                </div>
+                <div class="card-body p-4">
+                    {% for candidate in position.candidates.all %}
+                    <label class="candidate-item d-flex align-items-center">
+                        <div class="me-3">
+                            {% if position.max_vote == 1 %}
+                                <input type="radio" name="position_{{ position.id }}" value="{{ candidate.id }}" class="form-check-input">
+                            {% else %}
+                                <input type="checkbox" name="position_{{ position.id }}" value="{{ candidate.id }}" class="form-check-input" data-position="{{ position.id }}" data-max="{{ position.max_vote }}">
+                            {% endif %}
+                        </div>
+                        <div class="me-3">
+                            {% if candidate.photo %}
+                                <img src="{{ candidate.photo.url }}" alt="{{ candidate.fullname }}" class="candidate-photo">
+                            {% else %}
+                                <div class="candidate-photo bg-secondary d-flex align-items-center justify-content-center text-white">
+                                    <i class="fas fa-user fa-2x"></i>
+                                </div>
+                            {% endif %}
+                        </div>
+                        <div class="flex-grow-1">
+                            <h5 class="mb-1">{{ candidate.fullname }}</h5>
+                            <p class="text-muted mb-0 small">{{ candidate.bio|truncatewords:20 }}</p>
+                        </div>
+                    </label>
+                    {% empty %}
+                    <p class="text-muted text-center">No candidates for this position</p>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endfor %}
+            
+            <div class="text-center">
+                <button type="submit" class="btn btn-gradient-primary btn-lg px-5">
+                    <i class="fas fa-check me-2"></i>Submit My Vote
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Limit checkbox selections based on max_vote
+    document.querySelectorAll('input[type="checkbox"]').forEach(checkbox => {
+        checkbox.addEventListener('change', function() {
+            const positionId = this.dataset.position;
+            const maxVotes = parseInt(this.dataset.max);
+            const checked = document.querySelectorAll(`input[data-position="${positionId}"]:checked`);
+            
+            if (checked.length > maxVotes) {
+                this.checked = false;
+                alert(`You can only select ${maxVotes} candidate(s) for this position`);
+            }
+        });
+    });
+    
+    // Add visual feedback for selection
+    document.querySelectorAll('.candidate-item input').forEach(input => {
+        input.addEventListener('change', function() {
+            const label = this.closest('.candidate-item');
+            if (this.checked) {
+                label.classList.add('selected');
+            } else {
+                label.classList.remove('selected');
+            }
+        });
+    });
+    
+    // Confirmation before submit
+    document.getElementById('votingForm').addEventListener('submit', function(e) {
+        if (!confirm('Are you sure you want to submit your vote? This action cannot be undone.')) {
+            e.preventDefault();
+        }
+    });
+</script>
+{% endblock %}

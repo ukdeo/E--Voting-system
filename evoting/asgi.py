@@ -1,0 +1,10 @@
+"""
+ASGI config for evoting project.
+"""
+
+import os
+from django.core.asgi import get_asgi_application
+
+os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'evoting.settings')
+
+application = get_asgi_application()

@@ -1,0 +1,50 @@
+{% extends 'voting/base.html' %}
+
+{% block title %}Manage Voters{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h2><i class="fas fa-users me-2"></i>Manage Voters</h2>
+    </div>
+</div>
+
+<div class="card card-custom">
+    <div class="card-body">
+        <table class="table table-hover">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Phone</th>
+                    <th>Voted</th>
+                    <th>Voted At</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for voter in voters %}
+                <tr>
+                    <td>{{ forloop.counter }}</td>
+                    <td>{{ voter.user.get_full_name }}</td>
+                    <td>{{ voter.user.email }}</td>
+                    <td>{{ voter.phone|default:"-" }}</td>
+                    <td>
+                        {% if voter.has_voted %}
+                            <span class="badge bg-success">Yes</span>
+                        {% else %}
+                            <span class="badge bg-warning">No</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ voter.voted_at|date:"M d, Y h:i A"|default:"-" }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" class="text-center text-muted">No voters registered yet</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
